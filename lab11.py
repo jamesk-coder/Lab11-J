@@ -8,33 +8,51 @@
 
 import asyncio
 import socket
-
-
+# part of the gather_doubled question, doubles the number given to it
+async def doubles(n):
+    return n*2
 async def gather_doubled(numbers):
     # Outline (write your plan here first):
-    #   ...
-    # TODO (Part 1, async): run one async task per number that returns n * 2, all
+    #  use  asyncio to run a number begin with a if statement that stops the rest if the function in empty, then run a series of function numering the length of the numbers list which return n*2
+    # DO (Part 1, async): run one async task per number that returns n * 2, all
     #   CONCURRENTLY with asyncio.gather, and return the results as a list in the same
     #   order as `numbers`.
-    pass
+    if not numbers:
+        return []
+    tasks = [doubles(n) for n in numbers]
+    results = await asyncio.gather(*tasks)
+    return results
 
-
+#also a part of fastest, this waits a length of time equal to the delay and then returns the label
+async def run_job(label, delay):
+    await asyncio.sleep(delay)
+    return label
 async def fastest(jobs):
     # Outline:
-    #   ...
+    #   call them all concurrently using asyncio, return the first one 
     # TODO (Part 2, async): `jobs` is a list of (label, delay) pairs. Start them all
     #   concurrently - each one just does `await asyncio.sleep(delay)` - and return the
     #   label of the FIRST job to finish. (Hint: asyncio.as_completed.)
+    tasks = [asyncio.create_task(run_job(label, delay)) for label, delay in jobs]
+    for task in asyncio.as_completed(tasks):
+        return await task
     pass
 
 
 def echo_once(host, port, message):
     # Outline:
-    #   ...
+    #   conntect to client.py and then enode the string "message " and send it , then await a responce and return the responce
     # TODO (Part 3, sockets): open a TCP socket and connect to (host, port). Send
     #   `message` (encode it to bytes first), receive the server's reply, and return it
     #   as a string. (Hint: socket.socket, .connect, .sendall, .recv, .decode.)
-    pass
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.connect((host, port))
+
+        s.sendall(message.encode())
+
+        reply = s.recv(1024)
+
+    return reply.decode()
 
 
 def main():
